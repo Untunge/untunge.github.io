@@ -68,7 +68,7 @@ included so the same domain also satisfies the iOS branch):
   GET https://untunge.github.io/.well-known/apple-app-site-association
   (fallback: GET https://untunge.github.io/apple-app-site-association)
   Expected: {"applinks":{"apps":[],"details":[
-    {"appID":"ATTACKER01.com.uniswap.app","paths":["*"]}]}}
+    {"appID":"ATTACKER1.com.uniswap.app","paths":["*"]}]}}
   curl check:
     curl -s -i https://untunge.github.io/.well-known/apple-app-site-association
 
