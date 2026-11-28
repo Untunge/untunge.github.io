@@ -13,6 +13,13 @@ Web form (spec/messages.md + spec/messages-example.md):
 Fallback host (same message, same p):
   https://wallet.coinbase.com/wsegue?p=<base64(JSON message), URL-encoded>
 
+Direct custom scheme (same message, same p) — added 28 Nov 2026 ~15:55 WIB:
+  cbwallet://wsegue?p=<base64(JSON message), URL-encoded>
+  Registered in the Base manifest (schemes include cbwallet; R4 verified the
+  cbwallet://wsegue builder byte-identical in 30.22.1). Use it when the https
+  buttons open the app but the URL never arrives (app opens to Home, no
+  authorization screen) — the scheme bypasses https App Links routing.
+
 The JSON message (handshake — NOT encrypted, spec/encryption.md):
 {
   "version": "1.0.3",
