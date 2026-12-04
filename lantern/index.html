@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lantern — Realm Safety Inspector for Gno.land</title>
+<meta name="description" content="Paste a Gno.land realm path. Lantern fetches its on-chain source, checks it against interrealm safety traps, and grades what it finds. No wallet needed.">
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='10' y='4' width='12' height='24' rx='3' fill='none' stroke='%23f5b942' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='4.5' fill='%23f5b942'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#">
+    <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect x="10" y="4" width="12" height="24" rx="3" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="16" cy="16" r="4.5" fill="currentColor"/></svg>
+    <span>Lantern</span>
+  </a>
+  <nav>
+    <a href="#inspect">Inspect</a>
+    <a href="#rules">Rules</a>
+    <a href="#how">How it works</a>
+    <a id="registry-link" href="#" target="_blank" rel="noopener">Registry realm</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="eyebrow">Realm Safety Inspector · Gno.land testnet (Onyx)</p>
+    <h1>Shine a light on any realm<br>before you trust it.</h1>
+    <p class="lede">On Gno.land, source code lives on-chain. Lantern fetches a realm's source straight from the chain, checks it against the interrealm traps that actually bite — payable functions without a user-call guard, stored bankers, spoofable address parameters, unsanitized rendering — and grades what it finds. No wallet, no backend, one click.</p>
+  </section>
+
+  <section id="inspect" class="panel">
+    <div class="tabs" role="tablist">
+      <button id="tab-chain" class="tab active" role="tab" aria-selected="true">Inspect on-chain realm</button>
+      <button id="tab-paste" class="tab" role="tab" aria-selected="false">Paste source</button>
+    </div>
+
+    <div id="pane-chain">
+      <label for="realm-path">Realm path</label>
+      <div class="row">
+        <input id="realm-path" type="text" spellcheck="false" autocomplete="off"
+               value="gno.land/r/gnoland/wugnot"
+               placeholder="gno.land/r/…">
+        <button id="scan-chain" class="primary">Inspect</button>
+      </div>
+      <div class="samples">
+        <span>Try:</span>
+        <button class="chip sample-path" data-path="gno.land/r/gnoland/wugnot">wugnot (wrapped GNOT)</button>
+        <button class="chip sample-path" data-path="gno.land/r/gnoland/blog">gnoland blog</button>
+        <button class="chip sample-path" data-path="gno.land/r/sys/users">sys/users registry</button>
+      </div>
+      <p class="hint">Source is fetched from the Onyx testnet RPC (<code>vm/qfile</code>) in your browser. Nothing is uploaded anywhere.</p>
+    </div>
+
+    <div id="pane-paste" hidden>
+      <label for="paste-name">File name</label>
+      <input id="paste-name" type="text" spellcheck="false" value="realm.gno">
+      <label for="paste-source">Gno source</label>
+      <textarea id="paste-source" rows="12" spellcheck="false" placeholder="package myrealm&#10;&#10;func Deposit(cur realm) { … }"></textarea>
+      <div class="row">
+        <button id="scan-paste" class="primary">Inspect pasted source</button>
+        <button id="load-vuln" class="chip">Load vulnerable sample</button>
+        <button id="load-safe" class="chip">Load safe sample</button>
+      </div>
+    </div>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="report" class="panel" hidden>
+    <div class="report-head">
+      <div class="score-ring" id="score-ring">
+        <span id="score-value">–</span>
+        <small id="score-grade">grade</small>
+      </div>
+      <div>
+        <h2 id="report-title">Report</h2>
+        <p id="report-meta" class="muted"></p>
+        <p class="muted small">Heuristic static checks — a clean Lantern report is not a formal audit. Score starts at 100; each finding deducts critical 25 · high 15 · medium 8 · low 3 · info 1.</p>
+      </div>
+    </div>
+    <div id="findings"></div>
+    <div class="report-actions">
+      <button id="export-json" class="chip">Download JSON</button>
+      <button id="export-md" class="chip">Download Markdown</button>
+    </div>
+    <div class="anchor">
+      <h3>Anchor this report on-chain</h3>
+      <p class="muted small">The report hash below can be registered in Lantern's registry realm on Onyx, so anyone can later verify exactly what was inspected. Run with gnokey:</p>
+      <pre id="anchor-cmd"></pre>
+      <button id="copy-anchor" class="chip">Copy command</button>
+      <p class="muted small" id="report-hash"></p>
+    </div>
+  </section>
+
+  <section id="rules" class="panel">
+    <h2>What Lantern checks</h2>
+    <p class="muted">Nine conservative rules drawn from Gno's interrealm model. Each finding names the file and line, explains the trap, and suggests the fix.</p>
+    <div id="rule-list" class="rule-grid"></div>
+  </section>
+
+  <section id="how" class="panel">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><strong>Fetch.</strong> Your browser queries the Onyx RPC (<code>vm/qfile</code>) for the realm's file list, then each <code>.gno</code> file. Gno source is on-chain, so what Lantern reads is exactly what runs.</li>
+      <li><strong>Inspect.</strong> A dependency-free rule engine scans the source locally — comments and strings are masked so mentions don't false-positive.</li>
+      <li><strong>Grade.</strong> Findings are severity-graded with a transparent score, exportable as JSON or Markdown.</li>
+      <li><strong>Anchor.</strong> The report's SHA-256 hash can be registered in Lantern's own registry realm, building a public, verifiable inspection history.</li>
+    </ol>
+  </section>
+</main>
+
+<footer>
+  <p>Lantern — built for the Gnome Tavern Hackathon. Static site, no backend, no tracking. Heuristic checks only; always read the source yourself.</p>
+</footer>
+
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>
