@@ -10,7 +10,7 @@ const statusEl = $("status");
 let lastReport = null;
 let lastMeta = null;
 
-$("registry-link").href = `${GNOWEB}/${REGISTRY_PATH}`;
+$("registry-link").href = `${GNOWEB}/${REGISTRY_PATH.replace(/^gno\.land\//, "")}`;
 
 function setStatus(msg, isError = false) {
   statusEl.textContent = msg;
