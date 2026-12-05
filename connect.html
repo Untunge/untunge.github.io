@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tes connect dApp browser — untunge.github.io</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:24px;line-height:1.5}
+button{font-size:18px;padding:14px 22px;border-radius:10px}
+#log{white-space:pre-wrap;background:#f4f4f4;padding:12px;border-radius:8px;margin-top:16px}
+</style>
+</head>
+<body>
+<h1>Tes connect dApp browser</h1>
+<p>Halaman tes milik sendiri di <code>untunge.github.io</code>. Buka halaman ini dari browser dApp bawaan Coinbase Wallet, lalu ketuk Connect wallet dan amati layar otorisasi yang ditampilkan.</p>
+<p>Wallet sendiri saja. Halaman ini tidak meminta tanda tangan dan tidak mengirim transaksi.</p>
+<button id="btn">Connect wallet</button>
+<div id="log">Memeriksa provider…</div>
+<script>
+var logEl = document.getElementById("log");
+function log(s){ logEl.textContent += "\n" + s; }
+if (window.ethereum) {
+  logEl.textContent = "Provider terdeteksi (window.ethereum ada).";
+} else {
+  logEl.textContent = "Provider TIDAK terdeteksi. Buka halaman ini dari browser dApp bawaan Coinbase Wallet.";
+}
+document.getElementById("btn").addEventListener("click", async function(){
+  if (!window.ethereum) { log("Tidak ada provider."); return; }
+  try {
+    var accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+    var chainId = await window.ethereum.request({ method: "eth_chainId" });
+    var a = accounts && accounts[0] ? accounts[0] : "?";
+    log("Connect disetujui. Alamat: " + a.slice(0,6) + "…" + a.slice(-4) + " chainId: " + chainId);
+  } catch (e) {
+    log("Connect ditolak/gagal: " + (e && e.message ? e.message : e));
+  }
+});
+</script>
+</body>
+</html>
