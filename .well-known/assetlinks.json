@@ -11,5 +11,17 @@
         "58:5C:E8:5C:F4:F4:4C:4E:52:83:E1:6A:D0:E1:1C:26:6A:BC:DA:05:04:A7:2A:CB:4B:FC:0D:E5:C9:59:35:27"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.bhanu.mwpstarter",
+      "sha256_cert_fingerprints": [
+        "58:5C:E8:5C:F4:F4:4C:4E:52:83:E1:6A:D0:E1:1C:26:6A:BC:DA:05:04:A7:2A:CB:4B:FC:0D:E5:C9:59:35:27"
+      ]
+    }
   }
 ]
